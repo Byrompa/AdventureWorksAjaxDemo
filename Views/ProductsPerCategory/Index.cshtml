@@ -1,0 +1,48 @@
+@model IEnumerable<AdventureWorksAjaxDemo.Models.ProductCategory>
+
+<h2>Products Per Category (AJAX Demo)</h2>
+
+<select id="categorySelect" class="form-select">
+    <option value="">-- Seleccione una categoría --</option>
+    @foreach (var cat in Model)
+    {
+        <option value="@cat.ProductCategoryId">@cat.Name</option>
+    }
+</select>
+
+<table class="table table-bordered mt-3">
+    <thead>
+        <tr>
+            <th>ProductId</th>
+            <th>Nombre</th>
+            <th>Precio Lista</th>
+            <th>Color</th>
+        </tr>
+    </thead>
+    <tbody id="productsTable"></tbody>
+</table>
+
+@section Scripts {
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+<script>
+    $("#categorySelect").change(function () {
+        var categoryId = $(this).val();
+        if (categoryId) {
+            $.getJSON('/ProductsPerCategory/GetProductsByCategory', { categoryId: categoryId }, function (data) {
+                var rows = "";
+                $.each(data, function (i, product) {
+                    rows += "<tr>"
+                         + "<td>" + product.productId + "</td>"
+                         + "<td>" + product.name + "</td>"
+                         + "<td>" + product.listPrice + "</td>"
+                         + "<td>" + (product.color ?? '') + "</td>"
+                         + "</tr>";
+                });
+                $("#productsTable").html(rows);
+            });
+        } else {
+            $("#productsTable").html("");
+        }
+    });
+</script>
+}
